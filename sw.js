@@ -1,4 +1,4 @@
-const CACHE = 'meucr-v8';
+const CACHE = 'meucr-v9';
 const ASSETS = [
   './',
   'index.html',

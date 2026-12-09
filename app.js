@@ -53,7 +53,7 @@ const DISCIPLINAS = [
     criterio: {
       resolucao: 'Critério CEPE 16/2024',
       mf: 'MF = 0,6·MP + 0,4·MT',
-      mp: '0,4·P₁ + 0,6·P₂ do boletim (Pᵢ = 0,8·prova + 0,2·provinha do lab)',
+      mp: '0,4·P₁ + 0,6·P₂ do boletim (Pᵢ = 0,8·prova + 0,2·provinha do lab, ou digite a Pᵢ do boletim pronta)',
       mt: '0,5·MT₁ + 0,5·MT₂ (Lab 80% + Projeto 20%)',
       ps: 'PSub substitui P₁ e P₂ do boletim (com PSub, MP = PSub)',
       obs: null
@@ -61,14 +61,18 @@ const DISCIPLINAS = [
     campos: [
       [{id:'Pi1',l:'P1 · prova (semana)'},{id:'Te1',l:'P1 · provinha lab'}],
       [{id:'Pi2',l:'P2 · prova (semana)'},{id:'Te2',l:'P2 · provinha lab'}],
+      [{id:'B1',l:'ou P1 do boletim',opt:1},{id:'B2',l:'ou P2 do boletim',opt:1}],
       [{id:'Psub',l:'PSub (P1 e P2 do boletim)',sub:1}],
       [{id:'MAt1',l:'Média lab 1º sem'},{id:'Proj1',l:'Projeto 1'}],
       [{id:'MAt2',l:'Média lab 2º sem'},{id:'Proj2',l:'Projeto 2'}]
     ],
     compute: g => {
       // P1 e P2 do boletim; a PSub substitui as duas inteiras (prova + provinha)
-      const mp1 = subst(0.8 * N(g.Pi1) + 0.2 * N(g.Te1), g.Psub);
-      const mp2 = subst(0.8 * N(g.Pi2) + 0.2 * N(g.Te2), g.Psub);
+      // se a P1/P2 do boletim foi digitada pronta, vale ela; senão 0,8·prova + 0,2·provinha
+      const b1 = filled(g.B1) ? N(g.B1) : 0.8 * N(g.Pi1) + 0.2 * N(g.Te1);
+      const b2 = filled(g.B2) ? N(g.B2) : 0.8 * N(g.Pi2) + 0.2 * N(g.Te2);
+      const mp1 = subst(b1, g.Psub);
+      const mp2 = subst(b2, g.Psub);
       const mp = 0.4 * mp1 + 0.6 * mp2;
       const mt1 = 0.8 * N(g.MAt1) + 0.2 * N(g.Proj1);
       const mt2 = 0.8 * N(g.MAt2) + 0.2 * N(g.Proj2);
@@ -269,7 +273,7 @@ DISCIPLINAS.forEach((d,di)=>{
   d.campos.forEach(linha=>{
     const cls=linha.length===1?'one':(linha.length===3?'three':'');
     h+=`<div class="row ${cls}">`;
-    linha.forEach(f=>{h+=`<div class="fld ${f.sub?'sub':''}"><label>${f.l}</label>
+    linha.forEach(f=>{h+=`<div class="fld ${f.sub||f.opt?'sub':''}"><label>${f.l}</label>
       <input type="text" inputmode="decimal" autocomplete="off" maxlength="6" data-d="${di}" data-f="${f.id}" placeholder="—" aria-label="${d.cod} ${f.l}"></div>`;});
     h+=`</div>`;
   });
@@ -431,7 +435,11 @@ function recalc() {
     const g = coletar(di);
     const has = Object.keys(g).length > 0;
     const { mf, partials } = d.compute(g);
-    const ofc = filled(g.MFO);
+    // MF oficial vale enquanto nenhuma PSub foi lançada; lançou PSub, a MF volta a ser calculada com ela
+    const subs = d.campos.flat().filter(f => f.sub);
+    const temPS = subs.some(f => filled(g[f.id]));
+    const temNotas = Object.keys(g).some(k => k !== 'MFO');
+    const ofc = filled(g.MFO) && !temPS;
     const mfEl = $id('mf-' + di), badge = $id('badge-' + di), part = $id('part-' + di), need = $id('need-' + di);
     part.replaceChildren(); need.replaceChildren();
     if (!has) { mfEl.textContent = '—'; badge.className = 'badge none'; badge.textContent = 'sem nota'; return; }
@@ -439,10 +447,18 @@ function recalc() {
     const v = ofc ? clamp(N(g.MFO)) : clamp(Math.round(mf * 1e9) / 1e9);
     comNota++; if (ofc) oficiais++;
     mfEl.textContent = fmt(v);
-    partials.slice(0, -1).forEach(([l, x]) => linhaTexto(part, l + ': ', fmt(clamp(x))));
-    if (ofc) linhaTexto(part, 'calculada: ', fmt(clamp(mf)));
+    if (temNotas) partials.slice(0, -1).forEach(([l, x]) => linhaTexto(part, l + ': ', fmt(clamp(x))));
+    if (ofc && temNotas) linhaTexto(part, 'calculada: ', fmt(clamp(mf)));
+    if (filled(g.MFO) && temPS) linhaTexto(part, 'boletim antes da PSub: ', fmt(clamp(N(g.MFO))));
+    if (ofc) {
+      const av = document.createElement('div');
+      av.textContent = subs.length
+        ? 'Usando a MF oficial. Lance a PSub e a MF passa a ser calculada com ela.'
+        : 'Usando a MF oficial do boletim.';
+      need.append(av);
+    }
 
-    if (!ofc) d.campos.flat().filter(f => f.sub && !filled(g[f.id])).forEach(f => {
+    if (temNotas) subs.filter(f => !filled(g[f.id])).forEach(f => {
       const x = psNecessaria(d, g, f.id, 6);
       if (x === null) return;
       const linha = document.createElement('div');
