@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🎓 Central do Aluno Mauá · Notas, CR & Monitorias
+# 🎓 Meu CR · Notas, CR & Monitorias
 ### Engenharia Mecânica · Instituto Mauá de Tecnologia (IMT)
 
 [![Deploy com Vercel](https://img.shields.io/badge/Vercel-Produção%20Ativa-black?style=for-the-badge&logo=vercel)](https://notas-cr-maua.vercel.app)
@@ -30,10 +30,11 @@
 - **Cálculo de Provas e Trabalhos:**
   - $MP$ (Média de Provas) e $MT$ (Média de Trabalhos) com ponderações específicas por matéria.
   - Coeficientes de ponderação individuais ($K_i$) em disciplinas com relatórios de laboratório, peças de oficina e projetos extensionistas (ex: **EMC213** e **ETM302**).
-- **Provas Substitutivas ($PS$):** Substituição automática da menor nota de acordo com as regras exatas de cada plano de ensino (ex: substituição entre $P_1/P_2$ e $P_3/P_4$).
+- **Provas Substitutivas (PSub):** a PSub substitui as notas que cobre, mesmo se for menor. Matérias com $P_1$ e $P_2$: a PSub vale pelas duas. Cálculo II e ResMat: $PSub_1$ vale por $P_1$ e $P_2$; $PSub_2$ por $P_3$ e $P_4$. Com a PSub em branco, o card mostra a nota necessária nela para fechar com 6,0.
+- **MF oficial:** quando a média sai no boletim, ela passa a valer no lugar da calculada.
 - **Simulador de CR:**
   - Cálculo do **CR fechado do 1º ano** (com exclusão correta de PAE116, avaliado por conceito).
-  - Projeção em tempo real do **CR acumulado com o 2º ano** ponderado pelas Cargas Horárias ($CH$).
+  - CR do 1º ano digitado direto (ou calculado pelas notas), CR do 2º ano, média simples dos dois anos com meta opcional e CR acumulado ponderado pelas Cargas Horárias ($CH$).
 
 ### 📅 Grade Completa de Monitorias do 2º Ano (Canvas IMT)
 - **Horário Oficial de Brasília / São Paulo (UTC-3):** O sistema detecta com precisão o dia da semana e horário real via `Intl.DateTimeFormat`, destacando os atendimentos do dia com a badge `● HOJE` e atualizando o relógio a cada 30 segundos.
@@ -60,6 +61,7 @@
 ### 🔒 Privacidade
 - **Zero Tracking:** 100% processado no navegador do usuário (*client-side*).
 - Nenhum dado pessoal, nota ou métrica é enviado para servidores externos ou bancos de dados.
+- **Notas salvas por aparelho:** tudo fica no `localStorage` do navegador (chave `meucr.v1`), validado ao carregar e escrito na tela só por `.value`. Fechou e abriu, está lá. Backup em `.json` para trocar de aparelho.
 
 ---
 
@@ -67,14 +69,14 @@
 
 | Código | Disciplina | CH | Critério Média Final (MF) | Provas Sub ($PS$) |
 | :---: | :--- | :---: | :--- | :--- |
-| **EFB109** | Cálculo Diferencial e Integral II | 80h | $MF = 0,8 \cdot MP + 0,2 \cdot MT$ | $PS_1 \rightarrow \min(P_1, P_2)$ e $PS_2 \rightarrow \min(P_3, P_4)$ |
-| **EFB206** | Física II | 160h | $MF = 0,6 \cdot MP + 0,4 \cdot MT$ | $P_{sub}$ substitui $Pi_1$, $Pi_2$ ou ambas |
-| **ETM101** | Resistência dos Materiais | 160h | $MF = 0,6 \cdot MP + 0,4 \cdot MT$ | $PS_1 \rightarrow \min(P_1, P_2)$ e $PS_2 \rightarrow \min(P_3, P_4)$ |
-| **EFB204** | Mecânica Geral | 80h | $MF = 0,7 \cdot MP + 0,3 \cdot MT$ | $PS \rightarrow \min(P_1, P_2)$ |
+| **EFB109** | Cálculo Diferencial e Integral II | 80h | $MF = 0,8 \cdot MP + 0,2 \cdot MT$ | $PSub_1 \rightarrow P_1, P_2$ e $PSub_2 \rightarrow P_3, P_4$ |
+| **EFB206** | Física II | 160h | $MF = 0,6 \cdot MP + 0,4 \cdot MT$ | PSub substitui $P_1$ e $P_2$ do boletim |
+| **ETM101** | Resistência dos Materiais | 160h | $MF = 0,6 \cdot MP + 0,4 \cdot MT$ | $PSub_1 \rightarrow P_1, P_2$ e $PSub_2 \rightarrow P_3, P_4$ |
+| **EFB204** | Mecânica Geral | 80h | $MF = 0,7 \cdot MP + 0,3 \cdot MT$ | PSub $\rightarrow P_1, P_2$ |
 | **EFB108** | Matemática Computacional | 80h | $MF = 0,4 \cdot T_1 + 0,6 \cdot T_2$ | Avaliação contínua computacional |
-| **ETM302** | Introdução a Projeto e Manufatura | 160h | $MF = 0,4 \cdot MP + 0,6 \cdot MT$ | Média ponderada com pesos $K_i$ por relatório/peça |
-| **EMC213** | Materiais de Construção Mecânica I | 80h | $MF = 0,6 \cdot MP + 0,4 \cdot MT$ | Ensaios metalúrgicos e projeto extensionista |
-| **EFB803** | Estatística | 80h | $MF = 0,6 \cdot MP + 0,4 \cdot MT$ | $PS \rightarrow \min(P_1, P_2)$ |
+| **ETM302** | Introdução a Projeto e Manufatura | 160h | $MF = 0,4 \cdot MP + 0,6 \cdot MT$ | PSub $\rightarrow P_1, P_2$ |
+| **EMC213** | Materiais de Construção Mecânica I | 80h | $MF = 0,6 \cdot MP + 0,4 \cdot MT$ | PSub $\rightarrow P_1, P_2$ |
+| **EFB803** | Estatística | 80h | $MF = 0,6 \cdot MP + 0,4 \cdot MT$ | PSub $\rightarrow P_1, P_2$ |
 
 ---
 

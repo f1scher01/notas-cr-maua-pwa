@@ -1,7 +1,8 @@
 // ================= utilidades =================
 const N = v => { const n = parseFloat(String(v).replace(',','.')); return isNaN(n)?0:n; };
 const filled = v => v!==null && v!==undefined && String(v).trim()!=='';
-const subst = (o,s) => filled(s) ? Math.max(N(o),N(s)) : N(o);
+// PSub SUBSTITUI: lançada, vale ela no lugar das provas que cobre (mesmo se for menor); em branco, vale a prova original.
+const subst = (o,s) => filled(s) ? N(s) : N(o);
 const clamp = x => Math.max(0, Math.min(10, x));
 const fmt = x => (Math.round(x*100)/100).toFixed(2).replace('.',',');
 
@@ -29,12 +30,12 @@ const DISCIPLINAS = [
       mf: 'MF = 0,8·MP + 0,2·MT',
       mp: '(2·P₁ + 2·P₂ + 3·P₃ + 3·P₄) / 10',
       mt: 'Média Aritmética (T₁..T₄)',
-      ps: 'PS₁ substitui min(P₁, P₂) · PS₂ substitui min(P₃, P₄)',
+      ps: 'PSub₁ substitui P₁ e P₂ · PSub₂ substitui P₃ e P₄',
       obs: null
     },
     campos: [
       [{id:'P1',l:'P1'},{id:'P2',l:'P2'},{id:'P3',l:'P3'},{id:'P4',l:'P4'}],
-      [{id:'PS1',l:'PS1',sub:1},{id:'PS2',l:'PS2',sub:1}],
+      [{id:'PS1',l:'PSub1 (P1 e P2)',sub:1},{id:'PS2',l:'PSub2 (P3 e P4)',sub:1}],
       [{id:'T1',l:'T1'},{id:'T2',l:'T2'},{id:'T3',l:'T3'},{id:'T4',l:'T4'}]
     ],
     compute: g => {
@@ -52,28 +53,28 @@ const DISCIPLINAS = [
     criterio: {
       resolucao: 'Critério CEPE 16/2024',
       mf: 'MF = 0,6·MP + 0,4·MT',
-      mp: '0,4·MP₁ + 0,6·MP₂ (com MPᵢ = 0,8·Piᵢ + 0,2·Teᵢ)',
+      mp: '0,4·P₁ + 0,6·P₂ do boletim (Pᵢ = 0,8·prova + 0,2·provinha do lab)',
       mt: '0,5·MT₁ + 0,5·MT₂ (Lab 80% + Projeto 20%)',
-      ps: 'Psub substitui Pi₁, Pi₂ ou ambas as provas',
+      ps: 'PSub substitui P₁ e P₂ do boletim (com PSub, MP = PSub)',
       obs: null
     },
     campos: [
-      [{id:'Pi1',l:'Pi1 (prova)'},{id:'Pi2',l:'Pi2 (prova)'}],
-      [{id:'Te1',l:'Te1 (sala)'},{id:'Te2',l:'Te2 (sala)'}],
-      [{id:'Psub',l:'Psub',sub:1}],
+      [{id:'Pi1',l:'P1 · prova (semana)'},{id:'Te1',l:'P1 · provinha lab'}],
+      [{id:'Pi2',l:'P2 · prova (semana)'},{id:'Te2',l:'P2 · provinha lab'}],
+      [{id:'Psub',l:'PSub (P1 e P2 do boletim)',sub:1}],
       [{id:'MAt1',l:'Média lab 1º sem'},{id:'Proj1',l:'Projeto 1'}],
       [{id:'MAt2',l:'Média lab 2º sem'},{id:'Proj2',l:'Projeto 2'}]
     ],
     compute: g => {
-      const pi1 = subst(g.Pi1, g.Psub), pi2 = subst(g.Pi2, g.Psub);
-      const mp1 = 0.8 * pi1 + 0.2 * N(g.Te1);
-      const mp2 = 0.8 * pi2 + 0.2 * N(g.Te2);
+      // P1 e P2 do boletim; a PSub substitui as duas inteiras (prova + provinha)
+      const mp1 = subst(0.8 * N(g.Pi1) + 0.2 * N(g.Te1), g.Psub);
+      const mp2 = subst(0.8 * N(g.Pi2) + 0.2 * N(g.Te2), g.Psub);
       const mp = 0.4 * mp1 + 0.6 * mp2;
       const mt1 = 0.8 * N(g.MAt1) + 0.2 * N(g.Proj1);
       const mt2 = 0.8 * N(g.MAt2) + 0.2 * N(g.Proj2);
       const mt = 0.5 * mt1 + 0.5 * mt2;
       const mf = 0.6 * mp + 0.4 * mt;
-      return { mf, partials: [['MP', mp], ['MT', mt], ['MF', mf]] };
+      return { mf, partials: [['P1 bol.', mp1], ['P2 bol.', mp2], ['MP', mp], ['MT', mt], ['MF', mf]] };
     }
   },
   {
@@ -85,12 +86,12 @@ const DISCIPLINAS = [
       mf: 'MF = 0,6·MP + 0,4·MT',
       mp: '(2·P₁ + 2·P₂ + 3·P₃ + 3·P₄) / 10',
       mt: '0,2·T₁ + 0,1·T₂ + 0,1·T₃ + 0,3·T₄ + 0,3·T₅',
-      ps: 'PS₁ substitui min(P₁, P₂) · PS₂ substitui min(P₃, P₄)',
+      ps: 'PSub₁ substitui P₁ e P₂ · PSub₂ substitui P₃ e P₄',
       obs: null
     },
     campos: [
       [{id:'P1',l:'P1'},{id:'P2',l:'P2'},{id:'P3',l:'P3'},{id:'P4',l:'P4'}],
-      [{id:'PS1',l:'PS1',sub:1},{id:'PS2',l:'PS2',sub:1}],
+      [{id:'PS1',l:'PSub1 (P1 e P2)',sub:1},{id:'PS2',l:'PSub2 (P3 e P4)',sub:1}],
       [{id:'T1',l:'T1 (20%)'},{id:'T2',l:'T2 (10%)'},{id:'T3',l:'T3 (10%)'}],
       [{id:'T4',l:'T4 (30%)'},{id:'T5',l:'T5 (30%)'}]
     ],
@@ -111,12 +112,12 @@ const DISCIPLINAS = [
       mf: 'MF = 0,7·MP + 0,3·MT',
       mp: '(2·P₁ + 3·P₂) / 5',
       mt: 'Média Aritmética (T₁, T₂)',
-      ps: 'PS substitui a menor nota entre P₁ e P₂',
+      ps: 'PSub substitui P₁ e P₂',
       obs: null
     },
     campos: [
       [{id:'P1',l:'P1'},{id:'P2',l:'P2'}],
-      [{id:'PS',l:'PS',sub:1}],
+      [{id:'PS',l:'PSub (P1 e P2)',sub:1}],
       [{id:'T1',l:'T1'},{id:'T2',l:'T2'}]
     ],
     compute: g => {
@@ -156,16 +157,18 @@ const DISCIPLINAS = [
       mf: 'MF = 0,4·MP + 0,6·MT',
       mp: '(2·P₁ + 3·P₂) / 5',
       mt: '(T₁ + T₂ + 2·T₃ + 2·T₄ + T₅ + T₆) / 8',
-      ps: null,
+      ps: 'PSub substitui P₁ e P₂',
       obs: 'T₄ = Projeto Integrador · T₆ = Extensão Universitária'
     },
     campos: [
       [{id:'P1',l:'P1'},{id:'P2',l:'P2'}],
+      [{id:'PS',l:'PSub (P1 e P2)',sub:1}],
       [{id:'T1',l:'T1 (K1)'},{id:'T2',l:'T2 (K1)'},{id:'T3',l:'T3 (K2)'}],
       [{id:'T4',l:'T4 (K2)'},{id:'T5',l:'T5 (K1)'},{id:'T6',l:'T6 (K1)'}]
     ],
     compute: g => {
-      const mp = (2 * N(g.P1) + 3 * N(g.P2)) / 5;
+      const p1 = subst(g.P1, g.PS), p2 = subst(g.P2, g.PS);
+      const mp = (2*p1 + 3*p2) / 5;
       const mt = (N(g.T1) + N(g.T2) + 2*N(g.T3) + 2*N(g.T4) + N(g.T5) + N(g.T6)) / 8;
       const mf = 0.4 * mp + 0.6 * mt;
       return { mf, partials: [['MP', mp], ['MT', mt], ['MF', mf]] };
@@ -180,16 +183,18 @@ const DISCIPLINAS = [
       mf: 'MF = 0,6·MP + 0,4·MT',
       mp: '(2·P₁ + 3·P₂) / 5',
       mt: 'Média Aritmética (T₁..T₅) · Pesos iguais',
-      ps: null,
+      ps: 'PSub substitui P₁ e P₂',
       obs: 'T₃ = Projeto Integrador Extensionista'
     },
     campos: [
       [{id:'P1',l:'P1'},{id:'P2',l:'P2'}],
+      [{id:'PS',l:'PSub (P1 e P2)',sub:1}],
       [{id:'T1',l:'T1'},{id:'T2',l:'T2'},{id:'T3',l:'T3'}],
       [{id:'T4',l:'T4'},{id:'T5',l:'T5'}]
     ],
     compute: g => {
-      const mp = (2 * N(g.P1) + 3 * N(g.P2)) / 5;
+      const p1 = subst(g.P1, g.PS), p2 = subst(g.P2, g.PS);
+      const mp = (2*p1 + 3*p2) / 5;
       const mt = (N(g.T1) + N(g.T2) + N(g.T3) + N(g.T4) + N(g.T5)) / 5;
       const mf = 0.6 * mp + 0.4 * mt;
       return { mf, partials: [['MP', mp], ['MT', mt], ['MF', mf]] };
@@ -204,12 +209,12 @@ const DISCIPLINAS = [
       mf: 'MF = 0,6·MP + 0,4·MT',
       mp: '(2·P₁ + 3·P₂) / 5',
       mt: '(3·T₁ + 2·T₂) / 5',
-      ps: 'PS substitui menor(P₁, P₂) · Trabalhos sem substitutiva',
+      ps: 'PSub substitui P₁ e P₂ · Trabalhos sem substitutiva',
       obs: null
     },
     campos: [
       [{id:'P1',l:'P1'},{id:'P2',l:'P2'}],
-      [{id:'PS',l:'PS',sub:1}],
+      [{id:'PS',l:'PSub (P1 e P2)',sub:1}],
       [{id:'T1',l:'T1'},{id:'T2',l:'T2'}]
     ],
     compute: g => {
@@ -265,10 +270,12 @@ DISCIPLINAS.forEach((d,di)=>{
     const cls=linha.length===1?'one':(linha.length===3?'three':'');
     h+=`<div class="row ${cls}">`;
     linha.forEach(f=>{h+=`<div class="fld ${f.sub?'sub':''}"><label>${f.l}</label>
-      <input type="number" step="0.1" min="0" max="10" data-d="${di}" data-f="${f.id}" placeholder="—"></div>`;});
+      <input type="text" inputmode="decimal" autocomplete="off" maxlength="6" data-d="${di}" data-f="${f.id}" placeholder="—" aria-label="${d.cod} ${f.l}"></div>`;});
     h+=`</div>`;
   });
-  h+=`<div class="result"><div class="partials" id="part-${di}"></div>
+  h+=`<div class="row one"><div class="fld sub"><label>MF oficial do boletim (quando sair, passa a valer)</label>
+      <input type="text" inputmode="decimal" autocomplete="off" maxlength="6" data-d="${di}" data-f="MFO" placeholder="—" aria-label="${d.cod} MF oficial"></div></div>`;
+  h+=`<div class="result"><div class="partials" id="part-${di}"></div><div class="need" id="need-${di}"></div>
     <div class="mf"><span class="val" id="mf-${di}">—</span><span class="badge none" id="badge-${di}">sem nota</span></div></div>`;
   h+=`<div class="card-mon-shortcut" data-goto-mon="${d.cod}">
         <span>📅 Ver plantão de monitoria</span>
@@ -283,7 +290,7 @@ let y1h=`<div class="y1row head"><span>Código</span><span>Disciplina</span><spa
 YEAR1.forEach((d,i)=>{
   const inp = d.conceito
     ? `<select data-y1="${i}"><option value="">—</option><option value="AP">Aprovado</option><option value="RE">Reprovado</option></select>`
-    : `<input type="number" step="0.1" min="0" max="10" data-y1="${i}" placeholder="—">`;
+    : `<input type="text" inputmode="decimal" autocomplete="off" maxlength="6" data-y1="${i}" placeholder="—" aria-label="${d.nome}">`;
   y1h+=`<div class="y1row">
     <span class="cd nmcell">${d.cod}</span>
     <span class="nm nmcell">${d.nome}${d.conceito?' <span class="chc">(conceito · fora do CR)</span>':''}</span>
@@ -292,67 +299,238 @@ YEAR1.forEach((d,i)=>{
 });
 y1.innerHTML=y1h;
 
+// ================= MEU CR: ARMAZENAMENTO LOCAL (POR APARELHO) =================
+// As notas ficam só no localStorage deste navegador. Sem servidor, sem conta, sem rede.
+// Tudo que vem do armazenamento (ou de um backup) é validado e entra na tela só por .value.
+const KEY = 'meucr.v1';
+const CH1_PADRAO = YEAR1.filter(d => !d.conceito).reduce((s, d) => s + d.ch, 0); // 800 h
+const RX_NOTA = /^\d{0,2}([.,]\d{0,3})?$/;
+const notaValida = v => typeof v === 'string' && v.length <= 6 && RX_NOTA.test(v) && N(v) <= 10;
+const chValida = v => typeof v === 'string' && /^\d{0,5}$/.test(v);
+const CAMPOS = {};
+DISCIPLINAS.forEach(d => { CAMPOS[d.cod] = new Set(d.campos.flat().map(f => f.id).concat('MFO')); });
+const $id = id => document.getElementById(id);
+
+function estadoVazio() { return { v: 1, y2: {}, y1: {}, cr: { cr1: '', ch1: '', meta: '' }, t: 0 }; }
+
+function sanear(obj) {
+  const out = estadoVazio();
+  if (!obj || typeof obj !== 'object' || obj.v !== 1) return out;
+  if (obj.y2 && typeof obj.y2 === 'object') DISCIPLINAS.forEach(d => {
+    const src = obj.y2[d.cod]; if (!src || typeof src !== 'object') return;
+    const dst = {};
+    CAMPOS[d.cod].forEach(f => { if (src[f] !== '' && notaValida(src[f])) dst[f] = src[f]; });
+    if (Object.keys(dst).length) out.y2[d.cod] = dst;
+  });
+  if (obj.y1 && typeof obj.y1 === 'object') YEAR1.forEach(d => {
+    const v = obj.y1[d.cod];
+    if (d.conceito ? (v === 'AP' || v === 'RE') : (v !== '' && notaValida(v))) out.y1[d.cod] = v;
+  });
+  if (obj.cr && typeof obj.cr === 'object') {
+    if (notaValida(obj.cr.cr1)) out.cr.cr1 = obj.cr.cr1;
+    if (chValida(obj.cr.ch1)) out.cr.ch1 = obj.cr.ch1;
+    if (notaValida(obj.cr.meta)) out.cr.meta = obj.cr.meta;
+  }
+  if (typeof obj.t === 'number' && isFinite(obj.t)) out.t = obj.t;
+  return out;
+}
+
+let armazenamentoOK = true, ultimoSalvo = null, pronto = false;
+const assinatura = s => JSON.stringify({ y2: s.y2, y1: s.y1, cr: s.cr });
+
+function lerEstado() {
+  try { const raw = localStorage.getItem(KEY); return raw ? sanear(JSON.parse(raw)) : estadoVazio(); }
+  catch (e) { if (!(e instanceof SyntaxError)) armazenamentoOK = false; return estadoVazio(); }
+}
+
+function gravarEstado(estado) {
+  const sig = assinatura(estado);
+  if (sig === ultimoSalvo) return; // nada mudou: não regrava (evita laço entre abas)
+  try { estado.t = Date.now(); localStorage.setItem(KEY, JSON.stringify(estado)); armazenamentoOK = true; ultimoSalvo = sig; }
+  catch (e) { armazenamentoOK = false; }
+  statusSalvo();
+}
+
+function colherEstado() {
+  const s = estadoVazio();
+  document.querySelectorAll('input[data-d]').forEach(i => {
+    const v = i.value.trim(), d = DISCIPLINAS[+i.dataset.d];
+    if (!d || v === '' || !notaValida(v)) return;
+    (s.y2[d.cod] = s.y2[d.cod] || {})[i.dataset.f] = v;
+  });
+  document.querySelectorAll('[data-y1]').forEach(i => {
+    const v = i.value.trim(), d = YEAR1[+i.dataset.y1];
+    if (!d || v === '') return;
+    if (d.conceito ? (v === 'AP' || v === 'RE') : notaValida(v)) s.y1[d.cod] = v;
+  });
+  const cr1 = $id('cr1').value.trim(), ch1 = $id('ch1').value.trim(), meta = $id('meta').value.trim();
+  s.cr.cr1 = notaValida(cr1) ? cr1 : '';
+  s.cr.ch1 = chValida(ch1) ? ch1 : '';
+  s.cr.meta = notaValida(meta) ? meta : '';
+  return s;
+}
+
+function aplicarEstado(s) {
+  document.querySelectorAll('input[data-d]').forEach(i => {
+    const d = DISCIPLINAS[+i.dataset.d];
+    i.value = (d && s.y2[d.cod] && s.y2[d.cod][i.dataset.f]) || '';
+  });
+  document.querySelectorAll('[data-y1]').forEach(i => { const d = YEAR1[+i.dataset.y1]; i.value = (d && s.y1[d.cod]) || ''; });
+  $id('cr1').value = s.cr.cr1; $id('ch1').value = s.cr.ch1; $id('meta').value = s.cr.meta;
+  marcarInvalidos();
+  recalc();
+}
+
+function statusSalvo() {
+  const st = $id('saveState'); if (!st) return;
+  if (!armazenamentoOK) {
+    st.className = 'save bad';
+    st.textContent = 'Este navegador não deixou salvar (aba anônima?). As notas somem ao fechar.';
+    return;
+  }
+  const s = lerEstado();
+  st.className = 'save ok';
+  st.textContent = s.t
+    ? 'Salvo neste aparelho · ' + new Date(s.t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+    : 'Salva neste aparelho a cada nota digitada';
+}
+
+function marcarInvalidos() {
+  document.querySelectorAll('input[data-d], input[data-y1], #cr1, #meta').forEach(i => {
+    const v = i.value.trim(); i.classList.toggle('inv', v !== '' && !notaValida(v));
+  });
+  const ch = $id('ch1'); ch.classList.toggle('inv', ch.value.trim() !== '' && !chValida(ch.value.trim()));
+}
+
 // ================= CÁLCULO GERAL =================
-function coletar(di){const g={};document.querySelectorAll(`input[data-d="${di}"]`).forEach(i=>g[i.dataset.f]=i.value);return g;}
-function temNota(di){return[...document.querySelectorAll(`input[data-d="${di}"]`)].some(i=>filled(i.value));}
+function coletar(di) {
+  const g = {};
+  document.querySelectorAll(`input[data-d="${di}"]`).forEach(i => { const v = i.value.trim(); if (v !== '' && notaValida(v)) g[i.dataset.f] = v; });
+  return g;
+}
 
-function recalc(){
-  // ---- 2º ano ----
-  let soma2=0, ch2=0, okCount=0, comNota=0;
-  DISCIPLINAS.forEach((d,di)=>{
-    const {mf,partials}=d.compute(coletar(di));
-    const has=temNota(di);
-    const mfEl=document.getElementById('mf-'+di), badge=document.getElementById('badge-'+di), part=document.getElementById('part-'+di);
-    if(!has){mfEl.textContent='—';badge.className='badge none';badge.textContent='sem nota';part.innerHTML='';}
-    else{
-      const v=clamp(mf); comNota++;
-      mfEl.textContent=fmt(v);
-      part.innerHTML=partials.slice(0,-1).map(([l,x])=>`${l}: <b>${fmt(clamp(x))}</b>`).join('');
-      if(v>=6){badge.className='badge ok';badge.textContent='✓ Aprovado se fechar';okCount++;}
-      else{badge.className='badge bad';badge.textContent='Abaixo de 6,0';}
-      soma2+=v*d.ch; ch2+=d.ch;
-    }
+// nota que a PSub em branco precisa ter para a MF chegar no alvo (a MF é linear na PSub)
+function psNecessaria(d, g, f, alvo) {
+  const a = d.compute(Object.assign({}, g, { [f]: '0' })).mf;
+  const b = d.compute(Object.assign({}, g, { [f]: '10' })).mf;
+  if (b - a < 1e-9) return null;
+  return (alvo - a) / (b - a) * 10;
+}
+
+function linhaTexto(pai, rotulo, valor) {
+  const sp = document.createElement('span');
+  sp.append(rotulo);
+  const b = document.createElement('b'); b.textContent = valor; sp.append(b);
+  pai.append(sp);
+}
+
+function recalc() {
+  let soma2 = 0, ch2 = 0, okCount = 0, comNota = 0, oficiais = 0;
+
+  DISCIPLINAS.forEach((d, di) => {
+    const g = coletar(di);
+    const has = Object.keys(g).length > 0;
+    const { mf, partials } = d.compute(g);
+    const ofc = filled(g.MFO);
+    const mfEl = $id('mf-' + di), badge = $id('badge-' + di), part = $id('part-' + di), need = $id('need-' + di);
+    part.replaceChildren(); need.replaceChildren();
+    if (!has) { mfEl.textContent = '—'; badge.className = 'badge none'; badge.textContent = 'sem nota'; return; }
+
+    const v = ofc ? clamp(N(g.MFO)) : clamp(Math.round(mf * 1e9) / 1e9);
+    comNota++; if (ofc) oficiais++;
+    mfEl.textContent = fmt(v);
+    partials.slice(0, -1).forEach(([l, x]) => linhaTexto(part, l + ': ', fmt(clamp(x))));
+    if (ofc) linhaTexto(part, 'calculada: ', fmt(clamp(mf)));
+
+    if (!ofc) d.campos.flat().filter(f => f.sub && !filled(g[f.id])).forEach(f => {
+      const x = psNecessaria(d, g, f.id, 6);
+      if (x === null) return;
+      const linha = document.createElement('div');
+      const b = document.createElement('b'); b.textContent = f.l.replace(/ \(.*\)$/, '');
+      linha.append(b, ' para fechar com 6,0: ' + (x <= 0 ? 'qualquer nota' : x > 10 ? 'não alcança' : fmt(x)));
+      need.append(linha);
+    });
+
+    if (v >= 6 - 1e-9) { badge.className = 'badge ok'; badge.textContent = ofc ? '✓ Aprovado (oficial)' : '✓ ≥ 6,0'; okCount++; }
+    else { badge.className = 'badge bad'; badge.textContent = ofc ? 'Reprovado (oficial)' : 'Abaixo de 6,0'; }
+    soma2 += v * d.ch; ch2 += d.ch;
   });
-  const media2 = ch2>0 ? soma2/ch2 : null;
+  const cr2 = ch2 > 0 ? soma2 / ch2 : null;
 
-  // ---- 1º ano ----
-  let soma1=0, ch1=0;
-  YEAR1.forEach((d,i)=>{
-    if(d.conceito) return;
-    const el=document.querySelector(`[data-y1="${i}"]`);
-    if(el && filled(el.value)){ soma1+=N(el.value)*d.ch; ch1+=d.ch; }
-  });
-  const cr1 = ch1>0 ? soma1/ch1 : null;
-
-  // ---- CR projetado ----
-  const crProj = (ch1+ch2)>0 ? (soma1+soma2)/(ch1+ch2) : null;
+  // ---- 1º ano: CR digitado (se houver) ou calculado pelas notas ----
+  let soma1 = 0, ch1 = 0, origem1 = '';
+  const crDireto = $id('cr1').value.trim();
+  if (crDireto !== '' && notaValida(crDireto)) {
+    const chTxt = $id('ch1').value.trim();
+    ch1 = chTxt !== '' && chValida(chTxt) && parseInt(chTxt, 10) > 0 ? parseInt(chTxt, 10) : CH1_PADRAO;
+    soma1 = N(crDireto) * ch1; origem1 = `digitado · ${ch1}h`;
+  } else {
+    YEAR1.forEach((d, i) => {
+      if (d.conceito) return;
+      const el = document.querySelector(`[data-y1="${i}"]`);
+      const v = el ? el.value.trim() : '';
+      if (v !== '' && notaValida(v)) { soma1 += N(v) * d.ch; ch1 += d.ch; }
+    });
+    if (ch1) origem1 = `pelas notas · ${ch1}h`;
+  }
+  const cr1 = ch1 > 0 ? soma1 / ch1 : null;
+  const crAcum = (ch1 + ch2) > 0 ? (soma1 + soma2) / (ch1 + ch2) : null;
+  const mediaAnos = (cr1 !== null && cr2 !== null) ? (cr1 + cr2) / 2 : null;
+  const metaTxt = $id('meta').value.trim();
+  const meta = metaTxt !== '' && notaValida(metaTxt) ? N(metaTxt) : null;
 
   // ---- KPIs ----
-  set('kpiCR1', cr1!==null?fmt(cr1):'—');
-  document.getElementById('kpiCR1cap').textContent = cr1!==null ? `base: ${ch1}h numéricas` : 'preencha suas notas de 2025';
-  set('kpiM2', media2!==null?fmt(media2):'—');
-  document.getElementById('kpiM2cap').textContent = media2!==null ? `${ch2}h de ${TOTAL_CH2}h lançadas` : 'ponderada por CH lançada';
-  set('kpiCRp', crProj!==null?fmt(crProj):'—');
+  set('kpiCR1', cr1 !== null ? fmt(cr1) : '—');
+  set('kpiCR1cap', cr1 !== null ? origem1 : 'digite na aba CR');
+  set('kpiM2', cr2 !== null ? fmt(cr2) : '—');
+  set('kpiM2cap', cr2 !== null ? `${ch2}h de ${TOTAL_CH2}h${oficiais ? ` · ${oficiais} oficial(is)` : ''}` : 'ponderado por CH');
+  set('kpiMed', mediaAnos !== null ? fmt(mediaAnos) : '—');
+  const capMed = $id('kpiMedcap');
+  if (mediaAnos !== null && meta !== null) {
+    const ok = mediaAnos >= meta - 1e-9;
+    capMed.textContent = ok ? `✓ meta ${fmt(meta)} batida` : `faltam ${fmt(meta - mediaAnos)} p/ ${fmt(meta)}`;
+    capMed.className = 'cap ' + (ok ? 'okc' : 'badc');
+  } else { capMed.textContent = '(CR 1º + CR 2º) ÷ 2'; capMed.className = 'cap'; }
+  set('kpiCRa', crAcum !== null ? fmt(crAcum) : '—');
 
   // ---- painel CR ----
-  set('crBox1', cr1!==null?fmt(cr1):'—');
-  bar('barCR1', cr1);
-  document.getElementById('crBox1cap').textContent = cr1!==null ? `Σ(nota×CH)=${fmt(soma1)} sobre ${ch1}h` : 'preencha o 1º ano para ver';
-  set('crBoxP', crProj!==null?fmt(crProj):'—');
-  bar('barCRp', crProj);
-  const steps=document.getElementById('crSteps');
-  if(crProj!==null){
-    steps.innerHTML=
-      `<div class="st"><span>1º ano (2025) — ${ch1}h</span><b>Σ = ${fmt(soma1)}</b></div>`+
-      `<div class="st"><span>2º ano (2026) — ${ch2}h lançadas</span><b>Σ = ${fmt(soma2)}</b></div>`+
-      `<div class="st"><span>CR projetado = ${fmt(soma1+soma2)} ÷ ${ch1+ch2}h</span><b>${fmt(crProj)}</b></div>`;
-  } else steps.innerHTML=`<div class="st"><span>Preencha 1º e/ou 2º ano</span><b>—</b></div>`;
+  set('crBox1', cr1 !== null ? fmt(cr1) : '—'); bar('barCR1', cr1);
+  set('crBox2', cr2 !== null ? fmt(cr2) : '—'); bar('barCR2', cr2);
+  set('crBoxM', mediaAnos !== null ? fmt(mediaAnos) : '—'); bar('barCRm', mediaAnos);
+  set('crBoxA', crAcum !== null ? fmt(crAcum) : '—'); bar('barCRa', crAcum);
+  set('crBox1cap', cr1 !== null ? origem1 : 'digite acima ou preencha a aba 1º Ano');
+  set('crBox2cap', cr2 !== null ? `${okCount}/${comNota} matérias ≥ 6,0 · ${ch2}h lançadas` : 'preencha a aba 2º Ano');
+
+  const steps = $id('crSteps'); steps.replaceChildren();
+  const linha = (a, b) => {
+    const st = document.createElement('div'); st.className = 'st';
+    const sp = document.createElement('span'); sp.textContent = a;
+    const bb = document.createElement('b'); bb.textContent = b;
+    st.append(sp, bb); steps.append(st);
+  };
+  if (mediaAnos !== null) linha(`(${fmt(cr1)} + ${fmt(cr2)}) ÷ 2`, fmt(mediaAnos));
+  if (meta !== null && cr1 !== null) linha(`CR do 2º ano necessário p/ média ${fmt(meta)}`, fmt(2 * meta - cr1));
+  if (!steps.childElementCount) linha('Preencha o CR do 1º ano e as notas do 2º', '—');
+
+  if (pronto) gravarEstado(colherEstado());
 }
 function set(id,v){const el=document.getElementById(id);if(el)el.textContent=v;}
 function bar(id,v){const el=document.getElementById(id);if(el)el.style.width=(v!==null?clamp(v)*10:0)+'%';}
 
-document.addEventListener('input', recalc);
-document.addEventListener('change', recalc);
+document.addEventListener('input', e => {
+  if (e.target && e.target.id === 'monSearch') return;
+  marcarInvalidos(); recalc();
+});
+document.addEventListener('change', e => {
+  if (e.target && (e.target.id === 'importFile' || e.target.id === 'monSearch')) return;
+  recalc();
+});
+// outra aba deste aparelho mudou as notas → esta acompanha
+window.addEventListener('storage', e => {
+  if (e.key !== KEY) return;
+  const s = lerEstado(); ultimoSalvo = assinatura(s); aplicarEstado(s); statusSalvo();
+});
+
 
 // ================= BASE COMPLETA DE MONITORIAS (CANVAS IMT) =================
 // Ordem de prioridade oficial do portal Canvas IMT: Cálculo II, Física II, ResMat, MecGeral, MatComp, IPM, MCM, Estatística
@@ -969,37 +1147,73 @@ if (btnSync) {
   });
 }
 
-// ---- ações dos botões de notas ----
-function limpar2(){document.querySelectorAll('input[data-d]').forEach(i=>i.value='');recalc();showToast('Notas do 2º ano limpas.');}
-function limpar1(){document.querySelectorAll('[data-y1]').forEach(i=>i.value='');recalc();showToast('Notas do 1º ano limpas.');}
-function exemplo(){
-  const demoByCod = {
-    'EFB109': { P1: 6.5, P2: 7.0, P3: 7.5, P4: 6.0, T1: 8.5, T2: 9.0, T3: 8.0, T4: 7.5 },
-    'EFB206': { Pi1: 6.0, Pi2: 7.0, Te1: 8.0, Te2: 8.5, MAt1: 7.5, Proj1: 8.0, MAt2: 8.0, Proj2: 8.5 },
-    'ETM101': { P1: 6.0, P2: 7.0, P3: 7.5, P4: 6.5, T1: 8.0, T2: 8.0, T3: 7.5, T4: 8.5, T5: 9.0 },
-    'EFB204': { P1: 6.0, P2: 7.5, T1: 8.0, T2: 8.5 },
-    'EFB108': { T1: 8.5, T2: 9.0 },
-    'ETM302': { P1: 7.0, P2: 7.5, T1: 8.0, T2: 8.0, T3: 8.5, T4: 8.5, T5: 9.0, T6: 9.0 },
-    'EMC213': { P1: 6.5, P2: 7.0, T1: 8.0, T2: 8.5, T3: 9.0, T4: 8.0, T5: 8.5 },
-    'EFB803': { P1: 7.0, P2: 6.5, T1: 8.0, T2: 7.5 }
-  };
-  limpar2();
-  DISCIPLINAS.forEach((d, di) => {
-    if (demoByCod[d.cod]) {
-      Object.entries(demoByCod[d.cod]).forEach(([f, val]) => {
-        const el = document.querySelector(`input[data-d="${di}"][data-f="${f}"]`);
-        if (el) el.value = val;
-      });
-    }
-  });
-  recalc();
-  showToast('Exemplo de notas carregado!');
+// ---- ações dos botões de notas (apagar pede 2 toques) ----
+const armado = {};
+function confirmarDuplo(btn, acao) {
+  const k = btn.dataset.act;
+  if (armado[k]) {
+    clearTimeout(armado[k]); armado[k] = null;
+    btn.textContent = btn.dataset.txt; btn.classList.remove('warnbtn'); acao(); return;
+  }
+  btn.dataset.txt = btn.textContent; btn.textContent = 'Toque de novo para confirmar'; btn.classList.add('warnbtn');
+  armado[k] = setTimeout(() => { armado[k] = null; btn.textContent = btn.dataset.txt; btn.classList.remove('warnbtn'); }, 3500);
 }
-const ACTIONS={limpar2,limpar1,exemplo};
-document.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()=>{const fn=ACTIONS[b.dataset.act];if(fn)fn();}));
+function limpar2(){document.querySelectorAll('input[data-d]').forEach(i=>i.value='');marcarInvalidos();recalc();showToast('Notas do 2º ano apagadas.');}
+function limpar1(){document.querySelectorAll('[data-y1]').forEach(i=>i.value='');marcarInvalidos();recalc();showToast('Notas do 1º ano apagadas.');}
+function apagarTudo(){try{localStorage.removeItem(KEY);}catch(e){} aplicarEstado(estadoVazio()); showToast('Tudo apagado deste aparelho.');}
+
+function exportarBackup() {
+  const s = colherEstado(); s.t = Date.now();
+  const blob = new Blob([JSON.stringify(s, null, 1)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  const a = document.createElement('a');
+  a.href = url; a.download = `meu-cr-backup-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.json`;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  showToast('Backup baixado. Use para restaurar em outro aparelho.');
+}
+const importFile = document.getElementById('importFile');
+if (importFile) importFile.addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  if (f.size > 100000) { showToast('Esse arquivo não é um backup do Meu CR.'); return; }
+  const r = new FileReader();
+  r.onload = () => {
+    let obj; try { obj = JSON.parse(String(r.result)); } catch (err) { showToast('Esse arquivo não é um backup válido.'); return; }
+    if (!obj || obj.v !== 1) { showToast('Esse arquivo não é um backup do Meu CR.'); return; }
+    aplicarEstado(sanear(obj)); showToast('Backup restaurado e salvo neste aparelho.');
+  };
+  r.readAsText(f);
+});
+
+const ACTIONS = {
+  limpar2: b => confirmarDuplo(b, limpar2),
+  limpar1: b => confirmarDuplo(b, limpar1),
+  apagar:  b => confirmarDuplo(b, apagarTudo),
+  exportar: () => exportarBackup(),
+  importar: () => { if (importFile) importFile.click(); }
+};
+document.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()=>{const fn=ACTIONS[b.dataset.act];if(fn)fn(b);}));
+
+function iniciarArmazenamento() {
+  const s0 = lerEstado();
+  ultimoSalvo = assinatura(s0);
+  aplicarEstado(s0);
+  pronto = true;
+  statusSalvo();
+  // pede ao navegador para não apagar os dados sozinho
+  if (navigator.storage && navigator.storage.persist) {
+    navigator.storage.persisted().then(p => p || navigator.storage.persist()).then(p => {
+      set('persistInfo', p ? 'Armazenamento protegido pelo navegador ✓'
+        : 'Dica: instale o app na tela inicial para o navegador nunca limpar suas notas.');
+    }).catch(() => {});
+  }
+}
+
 
 // Inicialização
-recalc();
+iniciarArmazenamento();
 renderMonitorias();
 updateLiveHero();
 

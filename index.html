@@ -14,8 +14,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Notas & CR Mauá">
-<title>Notas &amp; Monitorias · Eng. Mecânica — IMT</title>
+<meta name="apple-mobile-web-app-title" content="Meu CR">
+<title>Meu CR · Notas e Monitorias — Eng. Mecânica IMT</title>
 <style>
   :root{
     --bg:#0b0d12; --bg2:#0e1117; --card:#151922; --card2:#1b2029; --line:#262c38;
@@ -315,6 +315,29 @@
   .author{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(180deg,var(--card),var(--bg2));
     border:1px solid var(--line);border-radius:22px;padding:6px 14px;font-size:.82rem;color:var(--accent2);
     font-weight:700;margin-top:10px}
+
+  /* ---- Meu CR ---- */
+  .fld input.inv,.y1row input.inv,.crin input.inv{border-color:var(--bad)!important;box-shadow:0 0 0 3px rgba(255,98,116,.25)!important}
+  .need{font-size:.76rem;color:var(--warn);margin:-2px 0 9px;display:flex;flex-direction:column;gap:2px}
+  .need:empty{display:none}
+  .need b{color:var(--warn)}
+  .cap.okc{color:var(--ok)} .cap.badc{color:var(--bad)}
+  .save{display:inline-flex;align-items:center;gap:8px;font-size:.8rem;margin-top:12px;padding:6px 12px;border-radius:20px;border:1px solid var(--line)}
+  .save::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+  .save.ok{color:var(--ok);background:var(--okbg);border-color:var(--okln)}
+  .save.bad{color:var(--bad);background:var(--badbg);border-color:var(--badln)}
+  .persist{color:var(--dim);font-size:.75rem;margin-top:6px}
+  button.btn.warnbtn{border-color:var(--bad);color:var(--bad)}
+  button.btn.danger{color:var(--bad)}
+  .crin{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 14px}
+  @media(max-width:560px){.crin{grid-template-columns:1fr 1fr}}
+  .crin label{display:block;font-size:.7rem;color:var(--muted);margin:0 0 3px;font-weight:600}
+  .crin input{width:100%;background:var(--input);border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:10px;font-size:1rem;outline:none;font-family:inherit}
+  .crin input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accentglow)}
+  .hidden{display:none}
+  .dados{margin-top:18px}
+  .dados h4{margin:0 0 6px;font-size:.95rem}
+  @media(max-width:460px){.kpis{grid-template-columns:1fr 1fr!important;gap:10px}.kpi{padding:13px 12px 11px}.kpi .num{font-size:1.6rem}.kpi .lbl{font-size:.64rem}}
 </style>
 </head>
 <body>
@@ -340,8 +363,10 @@
     <div class="hero-title">
       <div>
         <div class="eyebrow" style="color:var(--accent2);font-size:.74rem;font-weight:700;letter-spacing:2px;text-transform:uppercase">Central do Aluno 2026</div>
-        <h1>Notas, CR &amp; Monitorias</h1>
-        <p class="lead">Simulação de notas, regras pedagógicas oficiais, cálculo de médias provisórias e grade completa de plantões de monitoria da Mauá.</p>
+        <h1>Meu CR</h1>
+        <p class="lead">Suas notas, médias finais e CR, atualizados a cada número que você digita. Tudo fica guardado <b>neste aparelho</b>: feche e abra de novo que está lá. Inclui a grade de monitorias do 2º ano.</p>
+        <div class="save ok" id="saveState" role="status">Salva neste aparelho a cada nota digitada</div>
+        <div class="persist" id="persistInfo"></div>
       </div>
     </div>
   </header>
@@ -349,24 +374,24 @@
   <!-- KPI dashboard -->
   <section class="kpis">
     <div class="kpi">
-      <div class="lbl">CR — 1º ano (2025)</div>
+      <div class="lbl">CR do 1º ano</div>
       <div class="num" id="kpiCR1">—</div>
-      <div class="cap" id="kpiCR1cap">preencha suas notas de 2025</div>
+      <div class="cap" id="kpiCR1cap">digite na aba CR</div>
     </div>
     <div class="kpi">
-      <div class="lbl">Média 2º ano (provisória)</div>
+      <div class="lbl">CR do 2º ano (provisório)</div>
       <div class="num" id="kpiM2">—</div>
-      <div class="cap" id="kpiM2cap">ponderada por CH lançada</div>
+      <div class="cap" id="kpiM2cap">ponderado por CH</div>
     </div>
     <div class="kpi g">
-      <div class="lbl">CR projetado — fim 2026</div>
-      <div class="num" id="kpiCRp">—</div>
-      <div class="cap" id="kpiCRpcap">1º + 2º ano combinados</div>
+      <div class="lbl">Média dos dois anos</div>
+      <div class="num" id="kpiMed">—</div>
+      <div class="cap" id="kpiMedcap">(CR 1º + CR 2º) ÷ 2</div>
     </div>
     <div class="kpi p">
-      <div class="lbl">Plantões Semanais</div>
-      <div class="num" id="kpiMonitorias">20</div>
-      <div class="cap">em 8 disciplinas do 2º ano</div>
+      <div class="lbl">CR acumulado</div>
+      <div class="num" id="kpiCRa">—</div>
+      <div class="cap">1º + 2º ano, ponderado por CH</div>
     </div>
   </section>
 
@@ -374,7 +399,7 @@
   <nav class="tabs">
     <button class="tab active" data-tab="ano2"><span>📝</span> 2º Ano · 2026</button>
     <button class="tab" data-tab="monitorias"><span>📅</span> Monitorias &amp; Apoio <span class="tab-badge">Novo</span></button>
-    <button class="tab" data-tab="cr"><span>🎯</span> Projeção de CR</button>
+    <button class="tab" data-tab="cr"><span>🎯</span> CR e meta</button>
     <button class="tab" data-tab="ano1"><span>📚</span> 1º Ano · 2025</button>
     <button class="tab" data-tab="sobre"><span>ℹ️</span> Como Funciona</button>
   </nav>
@@ -382,15 +407,15 @@
   <!-- 2º ano (notas) -->
   <section class="panel active" id="panel-ano2">
     <div class="note">
-      Digite as notas já lançadas — notas em branco contam como 0 (a <b>MF é provisória</b> até o encerramento da disciplina).
-      Campos de <b>substitutiva (PS)</b> substituem a menor nota correspondente de forma automática mais favorável.
-      Critério de aprovação: <b>MF ≥ 6,0</b> com 75% de presença.
-      <div class="privacy"><span class="dot"></span> 100% privado no navegador — nenhum dado ou nota sai do seu dispositivo.</div>
+      Digite as notas já lançadas — notas em branco contam como 0 (a <b>MF é provisória</b> até fechar a disciplina).
+      <b>A PSub substitui</b>: lançada, ela vale no lugar das provas que cobre, mesmo se for menor. Matérias com P1 e P2: a PSub vale pelas duas.
+      Cálculo II e ResMat: PSub1 vale por P1 e P2; PSub2 por P3 e P4. Com a PSub em branco, o card mostra <b>quanto você precisa nela</b> para fechar com 6,0.
+      Quando a nota sair no boletim, coloque em <b>MF oficial</b> e ela passa a valer.
+      <div class="privacy"><span class="dot"></span> Salvo só neste aparelho — nenhuma nota sai do seu dispositivo.</div>
     </div>
     <div class="toolbar">
       <button class="btn" data-act="limpar2">Limpar 2º ano</button>
-      <button class="btn" data-act="exemplo">Preencher exemplo</button>
-      <span class="hint">As MFs alimentam a projeção do CR instantaneamente.</span>
+      <span class="hint">Cada nota é salva na hora, neste aparelho.</span>
     </div>
     <div id="grid" class="grid"></div>
   </section>
@@ -445,7 +470,7 @@
   <!-- 1º ano -->
   <section class="panel" id="panel-ano1">
     <div class="note">
-      Insira suas <b>notas finais de 2025</b> para compor seu <b>CR fechado do 1º ano</b>.
+      Só precisa preencher se você não digitou o CR do 1º ano na aba <b>CR e meta</b>. Insira as <b>notas finais de 2025</b>.
       <b>PAE116</b> é avaliado por conceito (Aprovado/Reprovado) e <b>não entra no cálculo numérico do CR</b>, conforme o critério oficial do portal Mauá.
     </div>
     <div class="toolbar"><button class="btn" data-act="limpar1">Limpar 1º ano</button></div>
@@ -454,21 +479,53 @@
 
   <!-- CR -->
   <section class="panel" id="panel-cr">
-    <div class="note">O CR é a média ponderada pelas cargas horárias (CH) de todas as disciplinas numéricas cursadas.</div>
+    <div class="note">
+      Se você já sabe seu <b>CR do 1º ano</b>, digite aqui (vale no lugar da aba 1º Ano). A CH padrão do 1º ano é 800 h numéricas (PAE fica fora).
+      A <b>meta</b> é opcional: com ela o app mostra quanto o 2º ano precisa dar.
+    </div>
+    <div class="crin">
+      <div><label for="cr1">CR do 1º ano</label><input id="cr1" type="text" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="ex.: 8,23"></div>
+      <div><label for="ch1">CH do 1º ano (h)</label><input id="ch1" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="800"></div>
+      <div><label for="meta">Meta da média (opcional)</label><input id="meta" type="text" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="ex.: 8"></div>
+    </div>
     <div class="crgrid">
       <div class="crbox">
-        <h4>CR acumulado após o 1º ano</h4>
-        <small>calculado com base nas notas fechadas de 2025</small>
+        <h4>CR do 1º ano</h4>
+        <small id="crBox1cap">digite acima ou preencha a aba 1º Ano</small>
         <div class="big" id="crBox1">—</div>
         <div class="bar"><span id="barCR1"></span></div>
-        <small id="crBox1cap">preencha o 1º ano para visualizar</small>
       </div>
       <div class="crbox">
-        <h4>CR projetado ao fim de 2026</h4>
-        <small>1º ano (fechado) + 2º ano (notas provisórias ponderadas)</small>
-        <div class="big" id="crBoxP" style="color:var(--ok)">—</div>
-        <div class="bar"><span id="barCRp" style="background:linear-gradient(90deg,var(--ok),#7ef0ad)"></span></div>
+        <h4>CR do 2º ano (provisório)</h4>
+        <small id="crBox2cap">preencha a aba 2º Ano</small>
+        <div class="big" id="crBox2">—</div>
+        <div class="bar"><span id="barCR2"></span></div>
+      </div>
+      <div class="crbox">
+        <h4>Média dos dois anos</h4>
+        <small>(CR do 1º + CR do 2º) ÷ 2</small>
+        <div class="big" id="crBoxM" style="color:var(--ok)">—</div>
+        <div class="bar"><span id="barCRm" style="background:linear-gradient(90deg,var(--ok),#7ef0ad)"></span></div>
         <div class="steps" id="crSteps"></div>
+      </div>
+      <div class="crbox">
+        <h4>CR acumulado</h4>
+        <small>todas as horas do 1º e do 2º ano, ponderado por CH</small>
+        <div class="big" id="crBoxA">—</div>
+        <div class="bar"><span id="barCRa"></span></div>
+      </div>
+    </div>
+
+    <div class="note dados">
+      <h4>Meus dados</h4>
+      Suas notas ficam só no armazenamento deste navegador, neste aparelho. Não existe conta nem servidor: o site é público, mas cada aparelho guarda só as próprias notas.
+      Para não perder, instale na tela inicial (no iPhone o Safari pode apagar dados de sites não abertos há semanas, mas não os de apps da tela inicial).
+      Aba anônima não guarda nada, e limpar os dados do navegador apaga as notas. Para trocar de aparelho, baixe o backup e restaure no outro.
+      <div class="toolbar">
+        <button class="btn" data-act="exportar">Baixar backup</button>
+        <button class="btn" data-act="importar">Restaurar backup</button>
+        <button class="btn danger" data-act="apagar">Apagar tudo deste aparelho</button>
+        <input type="file" id="importFile" accept="application/json,.json" class="hidden">
       </div>
     </div>
   </section>
@@ -478,8 +535,10 @@
     <div class="note" style="line-height:1.75">
       <b>Central do Aluno Mauá (Eng. Mecânica).</b> Criado para facilitar o acompanhamento acadêmico, o cálculo exato de notas conforme as resoluções pedagógicas do IMT e o acesso centralizado aos plantões de atendimento.<br><br>
       <b>Critérios Oficiais.</b> Todas as fórmulas refletem fielmente a Resolução RN CEPE 16/2024 (critério C4/2015). Em EMC213 e ETM302, os pesos de trabalhos (Ki) e proporções MP/MT vêm diretamente dos planos de ensino; as provas seguem a ponderação padrão (2P1 + 3P2) / 5.<br><br>
+      <b>Substitutivas.</b> A PSub substitui as notas que cobre. Matérias com P1 e P2 (Mecânica, Física II, Estatística, Materiais, IPM): a PSub vale por P1 e P2. Cálculo II e ResMat: PSub1 vale por P1 e P2; PSub2 por P3 e P4. Física II: a P1 do boletim é 0,8 × prova da semana + 0,2 × provinha do lab (P2 igual); a PSub substitui a P1 e a P2 do boletim.<br><br>
+      <b>CR.</b> CR de um ano = Σ(nota final × CH) ÷ Σ(CH), só disciplinas numéricas. O app mostra a média simples dos dois anos e o acumulado ponderado por CH. As contas usam a nota exata, sem o arredondamento do boletim.<br><br>
       <b>Plantões de Monitoria.</b> Dados sincronizados com o Canvas Oficial da Mauá, incluindo horários presenciais (Blocos U, H, C, Q, J, R, G) e sessões remotas via Microsoft Teams.<br><br>
-      <b>Privacidade e PWA.</b> Funciona 100% offline, sem backend que armazene suas notas e sem anúncios. Pode ser instalado diretamente como app nativo na tela inicial do seu celular ou desktop.
+      <b>Privacidade e PWA.</b> Suas notas ficam salvas só neste aparelho (armazenamento local do navegador), sem conta, sem backend e sem anúncios. Funciona offline. Pode ser instalado diretamente como app nativo na tela inicial do seu celular ou desktop.
     </div>
   </section>
 

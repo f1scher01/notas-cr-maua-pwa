@@ -1,4 +1,4 @@
-const CACHE = 'notas-cr-v7';
+const CACHE = 'meucr-v8';
 const ASSETS = [
   './',
   'index.html',
