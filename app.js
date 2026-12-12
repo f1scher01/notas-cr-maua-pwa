@@ -459,11 +459,18 @@ function recalc() {
     }
 
     if (temNotas) subs.filter(f => !filled(g[f.id])).forEach(f => {
-      const x = psNecessaria(d, g, f.id, 6);
-      if (x === null) return;
       const linha = document.createElement('div');
       const b = document.createElement('b'); b.textContent = f.l.replace(/ \(.*\)$/, '');
-      linha.append(b, ' para fechar com 6,0: ' + (x <= 0 ? 'qualquer nota' : x > 10 ? 'não alcança' : fmt(x)));
+      if (v >= 6 - 1e-9) {
+        // já fecha sem esta PSub: mostra a partir de quanto ela sobe a MF
+        const y = psNecessaria(d, g, f.id, v);
+        if (y === null || y > 10) return;
+        linha.append(b, y <= 0 ? ' sobe a MF com qualquer nota' : ' só sobe a MF acima de ' + fmt(y));
+      } else {
+        const x = psNecessaria(d, g, f.id, 6);
+        if (x === null) return;
+        linha.append(b, ' para fechar com 6,0: ' + (x <= 0 ? 'qualquer nota' : x > 10 ? 'não alcança' : fmt(x)));
+      }
       need.append(linha);
     });
 
